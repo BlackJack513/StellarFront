@@ -149,6 +149,7 @@ function install(game,turn=0){
   $('planet').value=String(selection);
   for(const side of ['A','B']){
     $('name'+side).textContent=record.names[side];
+    $('name'+side).title=record.names[side];
     $('bar'+side).max=goal;
   }
   seek(turn);

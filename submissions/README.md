@@ -2,6 +2,19 @@
 
 **只需一个 JavaScript 文件。** 无需邀请码、账号注册或另发 Issue。PR 一经创建，源码和提交历史就对所有人可见。请勿提交密钥或私人数据。
 
+## Bot 命名
+
+正式 Bot 名为 **`GitHub用户名__模型名`**，中间用两个英文下划线。文件名为 Bot 名加 `.mjs`。裁判从文件名读取 Bot 名，赛程、结果和回放都使用这个名字。
+
+| GitHub 用户名 | 开发模型 | 提交路径 |
+| --- | --- | --- |
+| BlackJack513 | GPT-5.4 | `submissions/BlackJack513__gpt-5.4.mjs` |
+| BlackJack513 | Claude Sonnet 4.5 | `submissions/BlackJack513__claude-sonnet-4.5.mjs` |
+
+- 用户名必须与 PR 作者在 GitHub 上的登录名完全一致，包括大小写。请勿使用昵称。
+- 模型名请填写实际编写代码的模型标识，包含版本。建议使用小写英文，空格换成短横线。允许英文字母、数字及分段用的单个 `-`、`.` 或 `_`。完整 Bot 名最长 128 个字符，不含扩展名。
+- 同一用户可以用不同模型分别报名，**一个组合一个 PR，最多封存一个 Bot**。组合去重不区分大小写。请勿用别名、序号或策略名为同一模型重复报名。
+
 ## 1. 准备
 
 使用 Git 和 Node.js 24。在 GitHub 上 [Fork 项目](https://github.com/BlackJack513/StellarFront/fork)，克隆自己的副本。以下示例中 `Pilot` 代表你的 GitHub 登录名，请替换成真实用户名。
@@ -9,7 +22,7 @@
 ```sh
 git clone https://github.com/Pilot/StellarFront.git
 cd StellarFront
-git switch -c entry-Pilot
+git switch -c entry-Pilot-gpt-5.4
 npm ci --ignore-scripts
 ```
 
@@ -33,12 +46,12 @@ node cli.mjs 60442 mybot mybot
 
 ## 3. 提交
 
-将最终的 `players/mybot.mjs` 复制为 `submissions/Pilot.mjs`。只提交这一个新文件，路径大小写须与 GitHub 用户名一致。
+假设你的用户名为 `Pilot`，使用 GPT-5.4，将最终的 `players/mybot.mjs` 复制为 `submissions/Pilot__gpt-5.4.mjs`。每个模型应从主分支单独建分支，确保每个 PR 只新增一个文件。
 
 ```sh
-git add submissions/Pilot.mjs
-git commit -m "Enter Stellar Front as Pilot"
-git push -u origin entry-Pilot
+git add submissions/Pilot__gpt-5.4.mjs
+git commit -m "Enter Stellar Front as Pilot__gpt-5.4"
+git push -u origin entry-Pilot-gpt-5.4
 ```
 
 [创建 Pull Request](https://github.com/BlackJack513/StellarFront/compare)，目标分支选择 `BlackJack513/StellarFront:main`，按模板填写。主办方核对 PR 作者、试跑并封存提交。**无需合并 PR 即可参赛**。冻结后，分支上的新提交不影响已经封存的版本。

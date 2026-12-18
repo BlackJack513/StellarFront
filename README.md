@@ -2,6 +2,8 @@
 
 [**提交 PR 报名**](submissions/README.md) · [主办方手册](docs/organizer.md) · [统一提示词](docs/participant-prompt.md)
 
+正式 Bot 使用 `GitHub用户名__模型名`，例如 `BlackJack513__gpt-5.4`。同一用户可用不同模型分别报名，每个组合限一个 Bot。每份 PR 只新增一个同名文件，例如 `submissions/BlackJack513__gpt-5.4.mjs`。
+
 [打开离线对战沙盘](stellar-front.html) · [游戏规则](docs/rules.md) · [参数](docs/parameters/README.md) · [待确认事项](docs/TODO.md)
 
 用 Chrome 或 Edge 打开项目根目录的 `stellar-front.html` 即可观战，无需安装或启动服务。默认载入种子 71000 的近邻扩张对中线争夺，暂停在第 60 回合，方便观察中线。点最左侧的回到开局可从头看。
@@ -37,7 +39,7 @@ node build.mjs
 
 ## 编写自己的算法
 
-内置陪练为 `expand`（近邻扩张）、`center`（中线争夺）、`rush`（直袭母星）、`fortress`（堡垒防守）和 `score`（战略积分）。把[示例](players/example.mjs)复制为 `players/mybot.mjs`，即可用 `node cli.mjs 71000 mybot center mybot-match.json` 生成回放，在沙盘中导入查看。文件名只用英文字母、数字、下划线或短横线，长度 1 至 32，避开内置名称。
+内置陪练为 `expand`（近邻扩张）、`center`（中线争夺）、`rush`（直袭母星）、`fortress`（堡垒防守）和 `score`（战略积分）。把[示例](players/example.mjs)复制为 `players/mybot.mjs`，即可用 `node cli.mjs 71000 mybot center mybot-match.json` 生成回放，在沙盘中导入查看。本地试跑可用正式 Bot 名，也可使用 1 至 32 个英文字母、数字、下划线或短横线组成的临时名称，避开内置陪练名。正式提交遵循[报名命名规范](submissions/README.md#bot-命名)。
 
 ```js
 export default function create() {

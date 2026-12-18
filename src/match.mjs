@@ -45,7 +45,7 @@ export function simulate(seed, players, names) {
 export function replay(record) {
   const {version,seed,orders,names,result} = record;
   if (version!==rules.version || !Array.isArray(orders) || orders.length>rules.match.turnLimit ||
-      ![names?.A,names?.B].every(n=>typeof n==='string' && n.length<=40))
+      ![names?.A,names?.B].every(n=>typeof n==='string' && n.length<=policy.botName.maxLength))
     throw new Error('回放格式或版本不匹配');
   const states = [initial(seed)];
   const faults={A:0,B:0};

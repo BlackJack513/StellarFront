@@ -11,7 +11,7 @@ import {labels} from '#bots';
 import policy from '#policy' with {type:'json'};
 import {sandbox,compete} from '../arena/runner.mjs';
 import {schedule} from '../arena/schedule.mjs';
-import {readSubmission,registry} from '../arena/store.mjs';
+import {parseBotName,readSubmission,registry,verifyAuthor} from '../arena/store.mjs';
 
 const input=JSON.stringify(snapshot(initial(71000)));
 const example=readFileSync(new URL('../players/example.mjs',import.meta.url),'utf8');
@@ -85,11 +85,37 @@ test('fault accumulation, penalty priority, double forfeit and deterministic rep
   assert.equal(faults.A,3);
 });
 
+test('official Bot IDs identify both a GitHub login and a model',()=>{
+  assert.deepEqual(parseBotName('BlackJack513__gpt-5.4'),{login:'BlackJack513',model:'gpt-5.4'});
+  assert.deepEqual(parseBotName('Pilot-1__model_v2.1'),{login:'Pilot-1',model:'model_v2.1'});
+  for(const name of ['Pilot','__gpt-5','Pilot__','Pilot__a__b','Pilot___a','Pilot__a b',
+    'Pilot__../x','-Pilot__a','Pilot__'+ 'x'.repeat(128)])assert.throws(()=>parseBotName(name));
+});
+
+test('freeze verifies the PR author and current head, not the commit author',async()=>{
+  const entry={name:'Pilot__gpt-5.4',pr:123,commit:'abc'};
+  const response=(login,sha)=>async url=>{
+    assert.equal(url,'https://api.github.com/repos/BlackJack513/StellarFront/pulls/123');
+    return Response.json({user:{login},head:{sha}});
+  };
+  await verifyAuthor(entry,response('Pilot','abc'));
+  await assert.rejects(verifyAuthor(entry,response('Other','abc')),/作者/);
+  await assert.rejects(verifyAuthor(entry,response('Pilot','def')),/更新/);
+  await assert.rejects(verifyAuthor(entry,async()=>new Response(null,{status:403})),/未封存/);
+});
+
+test('official names longer than 40 characters survive replay verification',async()=>{
+  const name='Long-GitHub-Username__model-family-2026-12-18';
+  const bad={name,source:strategy('return 42')};
+  const record=await compete(42,bad,{official:'rush'});
+  assert.equal(replay(record).record.names.A,name);
+});
+
 test('PR parser permits a single plain submission, never executes its contents during import',t=>{
   const temp=mkdtempSync(join(tmpdir(),'stellar-front-registry-'));
   t.after(()=>rmSync(temp,{recursive:true,force:true}));
   const db=registry(temp);
-  const files='A\0submissions/Pilot-1.mjs\0';
+  const files='A\0submissions/Pilot-1__gpt-5.4.mjs\0';
   const git=(changes=files,mode='100644')=>cmd=>({
     fetch:'', 'rev-parse':'a'.repeat(40),diff:changes,'ls-tree':mode+' blob 123','cat-file':example
   })[cmd];
@@ -97,6 +123,11 @@ test('PR parser permits a single plain submission, never executes its contents d
   db.freeze(entry);
   assert.deepEqual(db.load(123),entry);
   assert.throws(()=>db.freeze({...entry,pr:124}));
+  assert.throws(()=>db.freeze({...entry,pr:124,name:'pilot-1__GPT-5.4'}),/已封存/);
+  db.freeze({...entry,pr:124,name:'Pilot-1__other-model'});
+  db.freeze({...entry,pr:125,name:'Pilot-2__gpt-5.4'});
+  assert.equal(db.list().length,3);
+  assert.throws(()=>readSubmission(123,git(files.replace('__gpt-5.4',''))));
   assert.throws(()=>readSubmission('../123',git()));
   assert.throws(()=>readSubmission(123,git(files+files)));
   assert.throws(()=>readSubmission(123,git(files,'120000')));
@@ -110,7 +141,6 @@ test('fetch an actual Git PR ref, inspect and freeze an immutable source without
   t.after(()=>rmSync(cwd,{recursive:true,force:true}));
   const run=(bin,...args)=>execFileSync(bin,args,{cwd,encoding:'utf8',stdio:'pipe'}).trim();
   const git=(...args)=>run('git',...args);
-  const cli=(...args)=>run(process.execPath,fileURLToPath(new URL('../arena/entries.mjs',import.meta.url)),...args);
   git('init','-b','main');
   git('config','user.name','Fixture');
   git('config','user.email','fixture@example.invalid');
@@ -119,16 +149,23 @@ test('fetch an actual Git PR ref, inspect and freeze an immutable source without
   git('remote','add','origin','.');
   git('update-ref','refs/remotes/origin/main','HEAD');
   mkdirSync(join(cwd,'submissions'));
-  writeFileSync(join(cwd,'submissions/Pilot.mjs'),example);
-  git('add','submissions/Pilot.mjs');
+  writeFileSync(join(cwd,'submissions/Pilot__gpt-5.4.mjs'),example);
+  git('add','submissions/Pilot__gpt-5.4.mjs');
   const tree=git('write-tree');
   const sha=git('commit-tree',tree,'-p','HEAD','-m','entry');
+  // Keep the Git ref and CLI real, stub just the public GitHub metadata endpoint.
+  writeFileSync(join(cwd,'github.mjs'),`globalThis.fetch=async()=>Response.json({
+    user:{login:'Pilot'},head:{sha:'${sha}'}
+  })`);
+  const cli=(...args)=>run(process.execPath,'--import','./github.mjs',
+    fileURLToPath(new URL('../arena/entries.mjs',import.meta.url)),...args);
   git('update-ref','refs/pull/23/head',sha);
   const before=git('rev-parse','HEAD');
   assert(cli('inspect','23').includes(sha));
   assert.throws(()=>cli('freeze','23',before));
   assert(cli('freeze','23',sha).includes('已封存'));
   assert.equal(registry(join(cwd,'.arena')).load(23).commit,sha);
+  assert.equal(registry(join(cwd,'.arena')).load(23).name,'Pilot__gpt-5.4');
   assert.equal(git('rev-parse','HEAD'),before);
 });
 

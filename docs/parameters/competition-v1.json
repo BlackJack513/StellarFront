@@ -1,5 +1,9 @@
 {
   "version": "1.0.0",
+  "botName": {
+    "separator": "__",
+    "maxLength": 128
+  },
   "development": {
     "minutes": 60,
     "timeEnforcement": "honorSystem",

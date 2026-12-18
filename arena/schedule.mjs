@@ -14,14 +14,15 @@ export function schedule(a,b) {
 }
 
 export async function runSeries(a,b,root='.arena',onGame=()=>{}) {
-  if(a.pr===b.pr || a.name.toLowerCase()===b.name.toLowerCase())throw new Error('需要两个不同选手');
+  if(a.pr===b.pr || a.name.toLowerCase()===b.name.toLowerCase())throw new Error('需要两个不同 Bot');
   const dir=join(root,'series',a.pr+'-'+b.pr+'-'+Date.now());
   mkdirSync(dir,{recursive:true,mode:0o700});
   const save=(file,data)=>writeFileSync(join(dir,file+'.json'),JSON.stringify(data),{flag:'wx',mode:0o600});
   const games=schedule(a.pr,b.pr);
   const entries=new Map([[a.pr,a],[b.pr,b]]);
   const metadata=({pr,name,commit,sha256})=>({pr,name,commit,sha256});
-  save('schedule',{entrants:[metadata(a),metadata(b)],games});
+  const entrants=[metadata(a),metadata(b)];
+  save('schedule',{entrants,games});
   const wins={[a.pr]:0,[b.pr]:0},results=[];
   let draws=0;
   for (const game of games) {
@@ -34,6 +35,6 @@ export async function runSeries(a,b,root='.arena',onGame=()=>{}) {
     save(String(results.length).padStart(3,'0'),record);
     onGame(results.length,summary);
   }
-  save('results',{wins,draws,results});
+  save('results',{entrants,wins,draws,results});
   return {dir,wins,draws};
 }

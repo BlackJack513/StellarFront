@@ -1,4 +1,4 @@
-import {git,readSubmission,registry} from './store.mjs';
+import {git,readSubmission,registry,verifyAuthor} from './store.mjs';
 import {sandbox} from './runner.mjs';
 import {initial} from '#engine';
 import {snapshot} from '#match';
@@ -13,6 +13,7 @@ if(cmd==='list') {
   console.log(describe(entry));
   if(cmd==='freeze' && entry.commit!==approved)
     throw new Error('请先 inspect 并核对作者及完整提交 SHA，PR 更新后需要重新确认');
+  if(cmd==='freeze')await verifyAuthor(entry);
   const guest=sandbox(entry.source);
   try {
     const result=await guest.decide(JSON.stringify(snapshot(initial(71000))),'A');

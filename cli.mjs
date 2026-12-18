@@ -2,10 +2,11 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {labels} from '#bots';
 import {replay} from '#match';
 import {compete} from './arena/runner.mjs';
+import {parseBotName} from './arena/store.mjs';
 
 function policy(id) {
   if (Object.hasOwn(labels,id)) return {official:id};
-  if (!/^[a-zA-Z0-9_-]{1,32}$/.test(id)) throw new Error('仅可指定陪练或本地 players 下的策略名');
+  if (!/^[a-zA-Z0-9_-]{1,32}$/.test(id)) parseBotName(id);
   return {name:id,source:readFileSync(new URL('./players/'+id+'.mjs',import.meta.url),'utf8')};
 }
 

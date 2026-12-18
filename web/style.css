@@ -29,7 +29,8 @@ i,i svg{display:block;width:18px;height:18px}
 .team.red>div{flex-direction:row-reverse}
 .mark{width:9px;height:9px;background:currentColor;transform:rotate(45deg);flex:none}
 b{font-weight:600}
-.team b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+.team b{overflow-wrap:anywhere;min-width:0;font-size:16px;line-height:1.25}
+.team.red b{text-align:right}
 .team strong{margin-left:auto;font:600 29px/1.3 Consolas,monospace}
 .red strong{margin:0 auto 0 0}
 progress{display:block;appearance:none;width:100%;height:4px;border:0;border-radius:4px;overflow:hidden;background:#ffffff13;color:inherit;margin-top:5px}
