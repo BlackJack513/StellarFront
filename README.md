@@ -70,9 +70,15 @@ export default function create() {
 
 ## 实现
 
-合并投稿后，在最新的 `main` 分支运行 `npm run deploy`。构建从当前 Git 提交读取 `submissions/` 下符合命名规范的普通 `.mjs` 文件，将源码作为数据打包，未合并的 PR 和本地未提交的文件不会出现在该名单中。页面无需联网获取代码。收录到观战页与正式封存分别管理。
+### 自动发布观战页
 
-部署脚本会重新构建沙盘并发布到 `origin` 的 `gh-pages` 分支。该分支仅包含 `index.html` 和 `.nojekyll`，使用 GitHub Pages 的分支根目录作为发布源。更新源码的 `main` 分支与发布页分别管理。
+投稿 PR 合并到 `main` 后，[Deploy Stellar Front](https://github.com/BlackJack513/StellarFront/actions/workflows/pages.yml) 会自动测试、构建并发布沙盘。发布完成后刷新在线沙盘，即可在「新建对局 → 用户投稿」中选择新 Bot。想离线使用最新名单，可将在线沙盘另存为单个 HTML 文件，或拉取最新代码运行 `npm run build`。
+
+工作流监听 `main` 的每次推送，仅将构建后的单文件网页作为 `index.html` 发布。构建读取该提交中 `submissions/` 下符合命名规范的普通 `.mjs` 文件，将源码作为数据打包，不执行投稿。未合并的 PR 不会发布。观战页收录与正式比赛封存分别管理。
+
+仓库的 **Settings → Pages → Source** 使用 **GitHub Actions**。如果测试或构建失败，线上保留上次成功的版本。可在上面的工作流页面查看日志，修复后合并到 `main` 即可自动重试，也可选择 **Run workflow → main** 手动重建。
+
+### 代码结构
 
 - [地图](src/map.mjs) 与 [配置](docs/parameters/v1.json) 提供确定性的随机地图。
 - [裁判](src/engine.mjs) 的 `initial(seed)` 和 `step(state,{A,B})` 返回新状态，旧状态保持不变。

@@ -20,7 +20,6 @@
     "series": "node arena/series.mjs",
     "test": "node --test",
     "build": "node build.mjs",
-    "deploy": "node publish-pages.mjs",
     "match": "node cli.mjs",
     "maps": "node docs/parameters/map.mjs --check 1000"
   },
