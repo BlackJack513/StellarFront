@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>星际前线 · 对战沙盘</title>
+  <style>/* CSS */</style>
+  <!-- modules -->
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true">
+        <path d="M24 2 42 39 24 30 6 39Z" fill="#69d9ff"/>
+        <path d="M24 2 24 30 42 39Z" fill="#3885ff"/>
+        <path d="M24 16 29 32 24 29 19 32Z" fill="#0a1321"/>
+        <path d="M1 32 Q20 34 47 12 Q28 36 1 32" fill="#fff"/>
+      </svg>
+      <div><h1>星际前线</h1><small>STELLAR FRONT</small></div>
+    </div>
+    <div class="actions">
+      <button id="load" title="导入回放" aria-label="导入回放"><i data-icon="upload"></i><span>导入回放</span></button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <button id="save" title="导出回放" aria-label="导出回放"><i data-icon="download"></i><span>导出回放</span></button>
+      <button id="new" class="primary"><i data-icon="plus"></i>新建对局</button>
+    </div>
+  </header>
+  <div class="layout">
+    <section class="arena panel">
+      <div class="scoreboard">
+        <div class="team blue"><div><span class="mark"></span><b id="nameA"></b><strong id="scoreA"></strong></div><progress id="barA" value="0" max="100"></progress></div>
+        <div class="objectives"><div id="gems"></div><small id="goal"></small></div>
+        <div class="team red"><div><span class="mark"></span><b id="nameB"></b><strong id="scoreB"></strong></div><progress id="barB" value="0" max="100"></progress></div>
+      </div>
+      <div class="map">
+        <canvas id="field" aria-label="战场星图，点击星球查看驻军和在途舰队"></canvas>
+        <div class="map-head"><span id="turn"></span><span id="seed"></span></div>
+        <div id="verdict" hidden></div>
+      </div>
+      <div class="transport">
+        <div class="buttons">
+          <button id="first" aria-label="回到开局" title="回到开局"><i data-icon="first"></i></button>
+          <button id="prev" aria-label="上一回合" title="上一回合 (←)"><i data-icon="prev"></i></button>
+          <button id="play" aria-label="播放" title="播放或暂停 (空格)"></button>
+          <button id="next" aria-label="下一回合" title="下一回合 (→)"><i data-icon="next"></i></button>
+          <button id="last" aria-label="跳到终局" title="跳到终局"><i data-icon="last"></i></button>
+        </div>
+        <input type="range" id="scrub" min="0" value="0" aria-label="回合进度">
+        <output id="time"></output>
+        <select id="speed" aria-label="播放速度"><option>0.5×</option><option selected>1×</option><option>2×</option><option>4×</option><option>8×</option><option>16×</option></select>
+      </div>
+    </section>
+    <aside>
+      <section class="panel stats">
+        <h2><i data-icon="chart"></i>双方态势</h2>
+        <div id="stats"></div>
+      </section>
+      <section class="panel inspect">
+        <div class="heading"><h2><i data-icon="target"></i><select id="planet" aria-label="查看星球"></select></h2><span id="owner"></span></div>
+        <div id="details"></div>
+      </section>
+      <section class="panel feed">
+        <div class="heading"><h2><i data-icon="log"></i>战况记录</h2><select aria-label="记录类型" id="filter"><option value="key">关键事件</option><option value="battle">交战</option><option value="launch">派遣</option><option value="all">全部</option></select></div>
+        <div id="log"></div>
+      </section>
+    </aside>
+  </div>
+  <footer><div class="legend"><span class="blue">● 蓝方</span><span class="red">● 红方</span><span>● 中立</span><span class="gold">◇ 战略点</span><span>◎ 母星</span></div><span>星球数字为驻军 · 选择星球查看来援与进攻</span></footer>
+</main>
+<dialog id="setup">
+  <form id="form">
+    <div class="heading"><h2>新建对局</h2><button type="button" id="close" aria-label="关闭"><i data-icon="close"></i></button></div>
+    <label>地图种子<div class="seedline"><input id="seedInput" type="number" min="0" max="4294967295" step="1" required><button type="button" id="random">随机</button></div></label>
+    <div id="presets"></div>
+    <label class="blue">蓝方算法<select id="playerA"></select></label>
+    <label class="red">红方算法<select id="playerB"></select></label>
+    <p>每回合占领至少两个战略点得 1 分。先得 100 分或摧毁敌方母星即可获胜。</p>
+    <button class="primary" type="submit">开始对战</button>
+  </form>
+</dialog>
+<div id="notice" role="status" hidden></div>
+<script type="module">/* APP */</script>
+</body>
+</html>

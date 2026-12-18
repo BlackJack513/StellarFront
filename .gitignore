@@ -1,0 +1,16 @@
+node_modules/
+.arena/
+players/*
+!players/example.mjs
+.env
+.env.*
+*.log
+*.sqlite*
+*.db*
+*.key
+*.pem
+*-match.json
+stellar-front-*.json
+replays/
+coverage/
+.DS_Store

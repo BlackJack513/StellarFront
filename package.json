@@ -1,0 +1,25 @@
+{
+  "name": "stellar-front",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "imports": {
+    "#rules": "./docs/parameters/v1.json",
+    "#map": "./src/map.mjs",
+    "#engine": "./src/engine.mjs",
+    "#bots": "./src/bots.mjs",
+    "#match": "./src/match.mjs",
+    "#view": "./web/view.mjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.mjs",
+    "match": "node cli.mjs",
+    "maps": "node docs/parameters/map.mjs --check 1000"
+  },
+  "dependencies": {
+    "quickjs-emscripten": "0.32.0"
+  }
+}

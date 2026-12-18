@@ -1,0 +1,40 @@
+{
+  "version": "1.0.0",
+  "match": {
+    "players": 2,
+    "turnLimit": 1000,
+    "objectivesRequired": 2,
+    "pointsPerTurn": 1,
+    "winningScore": 100
+  },
+  "combat": {
+    "baseLoss": 10,
+    "lossPercent": 30
+  },
+  "production": {
+    "halfRateGarrison": 100
+  },
+  "travel": {
+    "minGarrison": 1,
+    "minTurns": 2,
+    "speed": 60,
+    "fixedLossPerTurn": 2,
+    "lossPercentPerTurn": 2
+  },
+  "map": {
+    "width": 1600,
+    "height": 900,
+    "margin": 70,
+    "minDistance": 96,
+    "maxStarterDistance": 210,
+    "attemptsPerPair": 500,
+    "maxLayouts": 50,
+    "home": { "x": 160, "y": 450, "baseProduction": 10, "ships": 100 },
+    "objective": { "offsetY": 290, "baseProduction": 1, "ships": 30 },
+    "ordinary": [
+      { "tier": "light", "pairs": 6, "baseProduction": 3, "ships": 10 },
+      { "tier": "medium", "pairs": 6, "baseProduction": 5, "ships": 20 },
+      { "tier": "rich", "pairs": 6, "baseProduction": 8, "ships": 35 }
+    ]
+  }
+}

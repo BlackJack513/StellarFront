@@ -1,0 +1,70 @@
+# Stellar Front · 星际前线
+
+[打开离线对战沙盘](stellar-front.html) · [游戏规则](docs/rules.md) · [参数](docs/parameters/README.md) · [待确认事项](docs/TODO.md)
+
+用 Chrome 或 Edge 打开项目根目录的 `stellar-front.html` 即可观战，无需安装或启动服务。默认载入种子 71000 的近邻扩张对中线争夺，暂停在第 60 回合，方便观察中线。点最左侧的回到开局可从头看。
+
+![桌面沙盘](docs/sf-pc.png)
+
+## 观战和复盘
+
+- **新建对局**　选择预设种子或随机生成，分别指定蓝红双方的陪练。允许同一策略自对弈。新局从第 0 回合开始播放。
+- **时间轴**　空格播放或暂停，左右方向键单步，拖动进度条定位。进度为已结算回合数和该局实际总回合数。生成全局后再播放，倍速不改变裁决。
+- **星图**　蓝红为双方，灰为中立，金色外圈标记战略点，带轨道的星球为母星。星球数字为当地全部驻军之和。选中后可查各方兵力、损失和预计抵达的援军或敌军。顶部三枚菱形从左到右对应上、中、下战略点。
+- **记录**　选择派遣、交战或全部事件，点击记录可跳到对应回合和星球。面板最多展示当前位置之前最近 50 条，包含当前回合。拖动进度条可查看更早的事件。
+- **回放**　导出完整对局的 JSON，再导入会按种子和双方指令重新演算，并比对最终胜方和理由。版本必须匹配。回放不包含 AI 源码。见[窄屏预览](docs/sf-mobile.png)。
+
+## 本地运行
+
+开发使用 Node.js 22.12 以上，无第三方依赖。在根目录执行以下命令。
+
+```sh
+node --test
+node check-matches.mjs
+node docs/parameters/map.mjs --check 1000
+node cli.mjs 71000 expand center
+node cli.mjs 26708 example rush example-match.json
+node cli.mjs --replay example-match.json
+node build.mjs
+```
+
+`node check-matches.mjs` 对四张预设地图和三种陪练运行 36 局，逐回合核对回放，并检查换边后的胜方、比分和回合数。
+
+`node cli.mjs [种子] [蓝方] [红方] [可选的回放文件]` 输出回合数、比分、胜方、裁决原因和无效指令事件数，默认不写文件。指定回放文件时不会覆盖已有文件。运行 `node build.mjs` 将更新根目录的离线沙盘。改动参数、裁判、陪练、界面后都要重建。规则或地图生成算法发生不兼容变化时须更新参数版本号。
+
+## 编写自己的算法
+
+内置陪练为 `expand`（近邻扩张）、`center`（中线争夺）、`rush`（直袭母星）。把[示例](players/example.mjs)复制为 `players/mybot.mjs`，即可用 `node cli.mjs 71000 mybot center mybot.json` 生成回放，在沙盘中导入查看。文件名只用英文字母、数字、下划线或短横线，长度 1 至 32，避开内置名称。
+
+```js
+export default function create() {
+  return (state, side) => {
+    const home = state.planets.find(p => p.homeOf === side);
+    const enemy = side === 'A' ? 'B' : 'A';
+    if (home.forces[enemy] || home.forces[side] < 100) return [];
+    const center = state.planets.find(p => p.kind === 'objective' && p.y === 450);
+    return [{from: home.id, to: center.id, ships: 75}];
+  };
+}
+```
+
+每场比赛对每一方单独调用工厂。决策函数是同步函数，返回指令数组，空数组表示不下令。两方各获得同一回合初状态的独立副本，不能通过修改自己的副本改变裁判状态。局内记忆放在工厂返回的闭包内。可从 `#engine` 导入 `distance`、`duration`、`remaining`、`fighting`、`growth` 等计算函数。
+
+| 字段 | 含义 |
+| --- | --- |
+| side | 己方编号 A 或 B，A 为蓝方 |
+| state.turn | 已结算回合，第一次调用为 0，当前下令回合为 turn + 1 |
+| state.seed / version / scores | 地图种子、规则版本和双方积分 |
+| state.planets | 按 id 索引。含 x、y、kind、owner、homeOf、baseProduction、forces、carry、loss |
+| planet.forces | A、B、N 三方在星球上的即时兵力，N 是中立驻军。owner 为 null 时星球中立 |
+| planet.carry / loss | 累计生产余数、上回合各参战方战损。是否仍交战看剩余阵营数 |
+| state.flights | 每支在途舰队的 id、side、from、to、initial、ships、duration、elapsed。剩余回合为 duration − elapsed |
+
+**运行边界**　这是开发者本地自测版。命令行仅运行可信的己方代码和陪练，脚本与裁判在同一 Node.js 进程内执行，不提供文件系统、进程或网络隔离。不要直接加载其他参赛者的程序。浏览器端只有内置陪练和回放数据导入。正式赛的[参赛规则](docs/competition.md)和[竞赛参数](docs/parameters/competition-v1.json)已记录，资源限制及异常判罚尚未接入本地执行器。
+
+## 实现
+
+- [地图](src/map.mjs) 与 [配置](docs/parameters/v1.json) 提供确定性的随机地图。
+- [裁判](src/engine.mjs) 的 `initial(seed)` 和 `step(state,{A,B})` 返回新状态，旧状态保持不变。
+- [对局](src/match.mjs) 调用策略、记录指令和复核回放。[陪练](src/bots.mjs) 使用相同的公开快照。
+- [沙盘](web/app.mjs) 与 [星图](web/view.mjs) 消费同一份回合状态，动画不参与判定。

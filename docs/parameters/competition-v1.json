@@ -1,0 +1,38 @@
+{
+  "version": "1.0.0",
+  "development": {
+    "minutes": 60,
+    "trainingGameLimit": null,
+    "officialBotCount": 5,
+    "allowedOpponents": ["official", "self"],
+    "keepOwnVersions": true,
+    "viewOwnReplays": true,
+    "allowRefereeSimulation": true,
+    "humanCoaching": false,
+    "participantCommunication": false,
+    "finalVersions": 1
+  },
+  "runtime": {
+    "language": "JavaScript",
+    "standardLibraryOnly": true,
+    "turnTimeMs": 100,
+    "memoryMB": 256,
+    "cpuCores": 1,
+    "memoryScope": "game",
+    "externalResources": false,
+    "childProcesses": false,
+    "additionalThreads": false
+  },
+  "penalties": {
+    "invalidOrder": "ignoreOrder",
+    "overspentPlanet": "rejectAllFromPlanet",
+    "turnErrors": ["timeout", "invalidResponse", "exception"],
+    "turnErrorAction": "skipTurn",
+    "turnErrorsToForfeitPerGame": 3,
+    "memoryExceeded": "forfeitGame",
+    "unauthorizedParticipantAccess": "disqualify"
+  },
+  "series": {
+    "gamesPerPair": 100
+  }
+}
