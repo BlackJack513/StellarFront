@@ -2,6 +2,7 @@
   "version": "1.0.0",
   "development": {
     "minutes": 60,
+    "timeEnforcement": "honorSystem",
     "trainingGameLimit": null,
     "officialBotCount": 5,
     "allowedOpponents": ["official", "self"],
@@ -30,9 +31,13 @@
     "turnErrorAction": "skipTurn",
     "turnErrorsToForfeitPerGame": 3,
     "memoryExceeded": "forfeitGame",
+    "simultaneousForfeit": "draw",
+    "forfeitPriority": "beforeVictory",
     "unauthorizedParticipantAccess": "disqualify"
   },
   "series": {
-    "gamesPerPair": 100
+    "gamesPerPair": 100,
+    "mapsPerPair": 50,
+    "swapSides": true
   }
 }

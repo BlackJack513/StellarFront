@@ -24,7 +24,7 @@ for(const el of document.querySelectorAll('i[data-icon]')) el.innerHTML=icon(el.
 const sideName=s=>s==='A'?'蓝方':s==='B'?'红方':'中立';
 const tone=s=>s==='A'?'blue':s==='B'?'red':'';
 const title=p=>['蓝方母星','红方母星','上战略点','中战略点','下战略点'][p.id]??'星球 #'+p.id;
-const reasons={home:'摧毁敌方母星',bothHomes:'双方母星同时陷落',score:'战略积分达标',
+const reasons={forfeit:'对手判负',doubleForfeit:'双方同时判负',home:'摧毁敌方母星',bothHomes:'双方母星同时陷落',score:'战略积分达标',
   'limit-score':'回合上限 · 积分领先','limit-capacity':'回合上限 · 产能领先',
   'limit-ships':'回合上限 · 兵力领先',draw:'回合上限 · 各项持平'};
 const presetSeeds=[71000,60442,28607,26708];
@@ -68,7 +68,7 @@ function eventText(e,planets){
     case 'launch':return '#'+e.from+' → #'+e.to+' 派遣 '+e.ships+' 艘';
     case 'arrival':return e.ships+' 艘抵达'+title(target);
     case 'spent':return '前往 #'+e.to+' 的舰队耗尽';
-    case 'invalid':return '指令无效 · '+({amount:'数量',reserve:'驻军不足',battle:'交战中',origin:'出发点',target:'目标',format:'格式'}[e.reason]);
+    case 'invalid':return '指令无效 · '+({memory:'内存超限',timeout:'超时',invalidResponse:'返回格式',exception:'运行异常',amount:'数量',reserve:'驻军不足',battle:'交战中',origin:'出发点',target:'目标',format:'格式'}[e.reason]);
   }
 }
 function renderLog(){

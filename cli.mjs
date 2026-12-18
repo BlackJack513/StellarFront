@@ -1,18 +1,19 @@
 import {readFileSync,writeFileSync} from 'node:fs';
-import {bot,labels} from '#bots';
-import {simulate,replay} from '#match';
+import {labels} from '#bots';
+import {replay} from '#match';
+import {compete} from './arena/runner.mjs';
 
-async function policy(id) {
-  if (Object.hasOwn(labels,id)) return bot(id);
+function policy(id) {
+  if (Object.hasOwn(labels,id)) return {official:id};
   if (!/^[a-zA-Z0-9_-]{1,32}$/.test(id)) throw new Error('仅可指定陪练或本地 players 下的策略名');
-  const {default:create} = await import('./players/'+id+'.mjs');
-  return create();
+  return {name:id,source:readFileSync(new URL('./players/'+id+'.mjs',import.meta.url),'utf8')};
 }
 
 const [seed='71000',a='expand',b='center',file]=process.argv.slice(2);
-const {states,record} = seed==='--replay'
-  ? replay(JSON.parse(readFileSync(a,'utf8')))
-  : simulate(Number(seed),{A:await policy(a),B:await policy(b)},{A:labels[a]??a,B:labels[b]??b});
+const record = seed==='--replay'
+  ? JSON.parse(readFileSync(a,'utf8'))
+  : await compete(Number(seed),policy(a),policy(b));
+const {states}=replay(record);
 if (file) writeFileSync(file,JSON.stringify(record),{flag:'wx'});
 const {turn,scores,result}=states.at(-1);
 console.log(JSON.stringify({seed:record.seed,names:record.names,turn,scores,result,

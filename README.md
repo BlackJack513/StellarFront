@@ -1,5 +1,7 @@
 # Stellar Front · 星际前线
 
+[**提交 PR 报名**](submissions/README.md) · [主办方手册](docs/organizer.md) · [统一提示词](docs/participant-prompt.md)
+
 [打开离线对战沙盘](stellar-front.html) · [游戏规则](docs/rules.md) · [参数](docs/parameters/README.md) · [待确认事项](docs/TODO.md)
 
 用 Chrome 或 Edge 打开项目根目录的 `stellar-front.html` 即可观战，无需安装或启动服务。默认载入种子 71000 的近邻扩张对中线争夺，暂停在第 60 回合，方便观察中线。点最左侧的回到开局可从头看。
@@ -16,9 +18,10 @@
 
 ## 本地运行
 
-开发使用 Node.js 22.12 以上，无第三方依赖。在根目录执行以下命令。
+命令行建议使用 Node.js 24。裁判使用锁定版本的 QuickJS WebAssembly，选手只需要 JavaScript 标准库和官方规则接口。在根目录执行以下命令。
 
 ```sh
+npm ci --ignore-scripts
 node --test
 node check-matches.mjs
 node docs/parameters/map.mjs --check 1000
@@ -28,13 +31,13 @@ node cli.mjs --replay example-match.json
 node build.mjs
 ```
 
-`node check-matches.mjs` 对四张预设地图和三种陪练运行 36 局，逐回合核对回放，并检查换边后的胜方、比分和回合数。
+`node check-matches.mjs` 对四张预设地图和五种陪练运行 100 局，逐回合核对回放，并检查换边后的胜方、比分和回合数。
 
 `node cli.mjs [种子] [蓝方] [红方] [可选的回放文件]` 输出回合数、比分、胜方、裁决原因和无效指令事件数，默认不写文件。指定回放文件时不会覆盖已有文件。运行 `node build.mjs` 将更新根目录的离线沙盘。改动参数、裁判、陪练、界面后都要重建。规则或地图生成算法发生不兼容变化时须更新参数版本号。
 
 ## 编写自己的算法
 
-内置陪练为 `expand`（近邻扩张）、`center`（中线争夺）、`rush`（直袭母星）。把[示例](players/example.mjs)复制为 `players/mybot.mjs`，即可用 `node cli.mjs 71000 mybot center mybot.json` 生成回放，在沙盘中导入查看。文件名只用英文字母、数字、下划线或短横线，长度 1 至 32，避开内置名称。
+内置陪练为 `expand`（近邻扩张）、`center`（中线争夺）、`rush`（直袭母星）、`fortress`（堡垒防守）和 `score`（战略积分）。把[示例](players/example.mjs)复制为 `players/mybot.mjs`，即可用 `node cli.mjs 71000 mybot center mybot-match.json` 生成回放，在沙盘中导入查看。文件名只用英文字母、数字、下划线或短横线，长度 1 至 32，避开内置名称。
 
 ```js
 export default function create() {
@@ -60,7 +63,7 @@ export default function create() {
 | planet.carry / loss | 累计生产余数、上回合各参战方战损。是否仍交战看剩余阵营数 |
 | state.flights | 每支在途舰队的 id、side、from、to、initial、ships、duration、elapsed。剩余回合为 duration − elapsed |
 
-**运行边界**　这是开发者本地自测版。命令行仅运行可信的己方代码和陪练，脚本与裁判在同一 Node.js 进程内执行，不提供文件系统、进程或网络隔离。不要直接加载其他参赛者的程序。浏览器端只有内置陪练和回放数据导入。正式赛的[参赛规则](docs/competition.md)和[竞赛参数](docs/parameters/competition-v1.json)已记录，资源限制及异常判罚尚未接入本地执行器。
+**运行边界**　自编策略经独立进程中的单线程 QuickJS 执行，策略内存上限 256 MB，每回合限时 100 ms。可从 `#engine` 导入 `step` 进行局面推演。浏览器只运行官方陪练和指令回放。详见[运行边界](docs/organizer.md#运行边界)和[正式判罚](docs/competition.md)。
 
 ## 实现
 
