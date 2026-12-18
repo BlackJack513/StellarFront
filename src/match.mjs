@@ -58,3 +58,33 @@ export function replay(record) {
     throw new Error('回放不完整或裁决不一致');
   return {states,record};
 }
+
+export function decodeOrders(output) {
+  try {
+    const rows=JSON.parse(output);
+    if(!Array.isArray(rows))throw new Error();
+    return {orders:rows.map(row=>{
+      const [from,to,ships]=Array.isArray(row)?row.map(n=>Number.isSafeInteger(n)?n:null):[];
+      return {from,to,ships};
+    })};
+  } catch {return {error:'invalidResponse'}}
+}
+
+// Browser workers and CLI processes both use the official adjudicator.
+export async function playMatch(seed,players,names,{signal,onTurn}={}) {
+  try {
+    let state=initial(seed);
+    const orders=[], faults={A:0,B:0};
+    while (!state.result) {
+      signal?.throwIfAborted();
+      const input=JSON.stringify(snapshot(state));
+      const [A,B]=await Promise.all(players.map((player,i)=>player.decide(input,i?'B':'A')));
+      const batch={A:A.orders??[],B:B.orders??[]};
+      if(A.error||B.error)batch.errors={A:A.error??null,B:B.error??null};
+      orders.push(batch);
+      state=adjudicate(state,batch,faults);
+      onTurn?.(state.turn);
+    }
+    return {version:rules.version,seed,names,orders,result:state.result};
+  } finally {for(const p of players)p.close()}
+}

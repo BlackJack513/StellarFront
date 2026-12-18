@@ -1,20 +1,13 @@
 import {fork} from 'node:child_process';
-import {readFileSync} from 'node:fs';
+import {api} from './engine-api.mjs';
 import {fileURLToPath} from 'node:url';
-import {initial} from '#engine';
 import {labels,bot} from '#bots';
-import {snapshot,adjudicate} from '#match';
-import rules from '#rules' with {type:'json'};
+import {playMatch,decodeOrders} from '#match';
 import policy from '../docs/parameters/competition-v1.json' with {type:'json'};
 
 const path=relative=>fileURLToPath(new URL(relative,import.meta.url));
-// Embed the exact same rule functions inside the guest for local projections.
-const api=readFileSync(path('../src/engine.mjs'),'utf8')
-  .replace(/^import rules .*$/m,'const rules='+JSON.stringify(rules)+';')
-  .replace(/^import .* from '#map';$/m,'')
-  .replace(/export function initial[\s\S]*?(?=export function stats)/,'');
 const options=['--permission','--no-warnings',
-  ...['../node_modules','guest.mjs','../docs/parameters/competition-v1.json','../package.json']
+  ...['../node_modules','guest.mjs','guest-vm.mjs','../docs/parameters/competition-v1.json','../package.json']
     .map(relative=>'--allow-fs-read='+path(relative))];
 
 function spawnGuest() {
@@ -58,14 +51,7 @@ export function sandbox(source) {
       if(reply.error!=='invalidResponse') close();
       return reply;
     }
-    try {
-      const rows=JSON.parse(reply.output);
-      if(!Array.isArray(rows))throw new Error();
-      return {orders:rows.map(row=>{
-        const [from,to,ships]=Array.isArray(row)?row.map(n=>Number.isSafeInteger(n)?n:null):[];
-        return {from,to,ships};
-      })};
-    } catch {return {error:'invalidResponse'}}
+    return decodeOrders(reply.output);
   }
   return {decide,close};
 }
@@ -77,20 +63,6 @@ function participant(spec) {
 }
 
 export async function compete(seed,a,b,{signal}={}) {
-  let state=initial(seed);
-  const players=[participant(a),participant(b)];
   const names={A:a.name??labels[a.official],B:b.name??labels[b.official]};
-  const orders=[], faults={A:0,B:0};
-  try {
-    while (!state.result) {
-      signal?.throwIfAborted();
-      const input=JSON.stringify(snapshot(state));
-      const [A,B]=await Promise.all(players.map((player,i)=>player.decide(input,i?'B':'A')));
-      const batch={A:A.orders??[],B:B.orders??[]};
-      if(A.error||B.error)batch.errors={A:A.error??null,B:B.error??null};
-      orders.push(batch);
-      state=adjudicate(state,batch,faults);
-    }
-    return {version:rules.version,seed,names,orders,result:state.result};
-  } finally {for(const p of players)p.close()}
+  return playMatch(seed,[participant(a),participant(b)],names,{signal});
 }

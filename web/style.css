@@ -75,12 +75,25 @@ option{background:#142033;color:#ddeafb}
 #log button:hover{background:#1a2737}
 #log time{font:12px Consolas,monospace;color:#8299b3}
 footer{margin-top:14px;gap:8px;flex-wrap:wrap}.legend{gap:17px}
-dialog{width:min(420px,96vw);padding:22px;border:1px solid #35465f;background:#0e1726;border-radius:16px}
+dialog{width:min(458px,96vw);padding:clamp(12px,4vw,22px);border:1px solid #35465f;background:#0e1726;border-radius:16px}
 dialog::backdrop{background:#020710ba;backdrop-filter:blur(5px)}
 form label{display:grid;gap:7px;margin-top:16px}
 form input{flex:1;min-width:0}
 form p{font-size:13px;color:#abbaCF}
 form .primary{width:100%}
+.matchup{margin-top:18px}
+.picker label{margin:0;font-weight:600}
+.picker select{width:100%;margin-top:7px;font-size:clamp(12px,3.35vw,14px);text-overflow:ellipsis;padding-inline:7px}
+.groups{display:flex;gap:3px;background:#080f19;border-radius:8px;padding:3px}
+.groups button,#swap{font-size:12px;line-height:18px;padding:4px 8px;color:var(--muted);border:0;background:transparent}
+.groups button[aria-pressed=true]{background:#21354a;color:inherit}
+.red .groups button[aria-pressed=true]{background:#412832}
+.groups button:hover,#swap:hover{color:white}
+#swap{margin:4px auto}
+#progress{color:var(--muted)}
+#computing button{width:100%}
+.team b.submitted{font-size:clamp(11px,1.2vw,14px)}
+.team b.submitted span{display:block;font-size:.9em;font-weight:400}
 #presets{display:flex;gap:6px;margin-top:8px}#presets button{padding:4px 9px;font-size:12px}
 #notice{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#20334c;border:1px solid #425b76;border-radius:10px;padding:10px 16px;z-index:2}
 @media(min-width:981px){

@@ -12,6 +12,7 @@
     "#engine": "./src/engine.mjs",
     "#bots": "./src/bots.mjs",
     "#match": "./src/match.mjs",
+    "#community": "./web/community.mjs",
     "#view": "./web/view.mjs"
   },
   "scripts": {
@@ -25,5 +26,10 @@
   },
   "dependencies": {
     "quickjs-emscripten": "0.32.0"
+  },
+  "devDependencies": {
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
+    "esbuild": "0.28.2",
+    "quickjs-emscripten-core": "0.32.0"
   }
 }

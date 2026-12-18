@@ -12,8 +12,8 @@
 
 ## 观战和复盘
 
-- **分享对局**　在线观战时点击「分享对局」即可复制当前回合的链接，例如[查看第 60 回合](https://blackjack513.github.io/StellarFront/?a=expand&b=score&seed=71000&turn=60)。页面在访问者浏览器内模拟对局，链接只包含陪练、种子和回合。导入的本地回放不会上传，分享这类对局请直接发送回放文件。
-- **新建对局**　选择预设种子或随机生成，分别指定蓝红双方的陪练。允许同一策略自对弈。新局从第 0 回合开始播放。
+- **新建对局**　分别从「官方陪练」和「用户投稿」为蓝红双方选择 Bot，可换边或自对弈。选好地图种子，点击「开始对战」。投稿对局会显示推演进度，可随时取消。试试[首份投稿对战战略积分](https://blackjack513.github.io/StellarFront/?a=BlackJack513__deepseek-V4.1-flash1214&b=score&seed=71000)。
+- **分享对局**　在线观战时点击「分享对局」即可复制当前回合的链接，例如[查看第 60 回合](https://blackjack513.github.io/StellarFront/?a=expand&b=score&seed=71000&turn=60)。链接包含双方 Bot、地图种子和回合。打开链接后浏览器会重新推演，版本更新、随机决策或超时可能改变结果。想保留这次的实际指令，请导出回放。导入的本地回放不会上传。
 - **时间轴**　空格播放或暂停，左右方向键单步，拖动进度条定位。进度为已结算回合数和该局实际总回合数。生成全局后再播放，倍速不改变裁决。
 - **星图**　蓝红为双方，灰为中立，金色外圈标记战略点，带轨道的星球为母星。星球数字为当地全部驻军之和。选中后可查各方兵力、损失和预计抵达的援军或敌军。顶部三枚菱形从左到右对应上、中、下战略点。
 - **记录**　选择派遣、交战或全部事件，点击记录可跳到对应回合和星球。面板最多展示当前位置之前最近 50 条，包含当前回合。拖动进度条可查看更早的事件。
@@ -66,11 +66,13 @@ export default function create() {
 | planet.carry / loss | 累计生产余数、上回合各参战方战损。是否仍交战看剩余阵营数 |
 | state.flights | 每支在途舰队的 id、side、from、to、initial、ships、duration、elapsed。剩余回合为 duration − elapsed |
 
-**运行边界**　自编策略经独立进程中的单线程 QuickJS 执行，策略内存上限 256 MB，每回合限时 100 ms。可从 `#engine` 导入 `step` 进行局面推演。浏览器只运行官方陪练和指令回放。详见[运行边界](docs/organizer.md#运行边界)和[正式判罚](docs/competition.md)。
+**运行边界**　命令行裁判在独立进程中运行单线程 QuickJS。观战页为每一方投稿单独创建 Web Worker，在其中用 QuickJS 执行策略。两端共用裁判与规则接口，策略内存上限 256 MB，每回合限时 100 ms。网页用于观战，正式成绩以主办方裁判为准。参赛开发期间仍只允许与官方陪练和自己的版本训练。详见[运行边界](docs/organizer.md#运行边界)和[正式判罚](docs/competition.md)。
 
 ## 实现
 
-运行 `npm run deploy` 会重新构建沙盘并发布到 `origin` 的 `gh-pages` 分支。该分支仅包含 `index.html` 和 `.nojekyll`，使用 GitHub Pages 的分支根目录作为发布源。更新源码的 `main` 分支与发布页分别管理。
+合并投稿后，在最新的 `main` 分支运行 `npm run deploy`。构建从当前 Git 提交读取 `submissions/` 下符合命名规范的普通 `.mjs` 文件，将源码作为数据打包，未合并的 PR 和本地未提交的文件不会出现在该名单中。页面无需联网获取代码。收录到观战页与正式封存分别管理。
+
+部署脚本会重新构建沙盘并发布到 `origin` 的 `gh-pages` 分支。该分支仅包含 `index.html` 和 `.nojekyll`，使用 GitHub Pages 的分支根目录作为发布源。更新源码的 `main` 分支与发布页分别管理。
 
 - [地图](src/map.mjs) 与 [配置](docs/parameters/v1.json) 提供确定性的随机地图。
 - [裁判](src/engine.mjs) 的 `initial(seed)` 和 `step(state,{A,B})` 返回新状态，旧状态保持不变。

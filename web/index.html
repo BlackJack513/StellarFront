@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>星际前线 · AI 对战沙盘 | Stellar Front</title>
-  <meta name="description" content="观看两支 AI 舰队争夺星际领土。切换五种策略、选择随机星图，或分享精彩回合。">
+  <meta name="description" content="从官方陪练和用户投稿中选择两支 AI 舰队，生成随机星图，观战并分享精彩回合。">
   <meta name="theme-color" content="#080e18">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%2369d9ff' d='M24 2 42 39 24 30 6 39Z'/%3E%3Cpath fill='%233885ff' d='M24 2V30L42 39Z'/%3E%3C/svg%3E">
   <style>/* CSS */</style>
@@ -85,13 +85,28 @@
     <div class="heading"><h2>新建对局</h2><button type="button" id="close" aria-label="关闭"><i data-icon="close"></i></button></div>
     <label>地图种子<div class="seedline"><input id="seedInput" type="number" min="0" max="4294967295" step="1" required><button type="button" id="random">随机</button></div></label>
     <div id="presets"></div>
-    <label class="blue">蓝方算法<select id="playerA"></select></label>
-    <label class="red">红方算法<select id="playerB"></select></label>
+    <div class="matchup">
+      <div class="picker blue">
+        <div class="heading"><label for="playerA">蓝方 AI</label><div class="groups" id="groupsA"></div></div>
+        <select id="playerA"></select>
+      </div>
+      <button type="button" id="swap" title="交换双方 AI">⇅ 换边</button>
+      <div class="picker red">
+        <div class="heading"><label for="playerB">红方 AI</label><div class="groups" id="groupsB"></div></div>
+        <select id="playerB"></select>
+      </div>
+    </div>
     <p>每回合占领至少两个战略点得 1 分。先得 100 分或摧毁敌方母星即可获胜。</p>
     <button class="primary" type="submit">开始对战</button>
   </form>
 </dialog>
+<dialog id="computing" aria-labelledby="busyTitle">
+  <h2 id="busyTitle">正在推演对局</h2>
+  <p id="progress" role="status">正在启动投稿 Bot…</p>
+  <button id="cancel">取消</button>
+</dialog>
 <div id="notice" role="status" hidden></div>
+<script id="community" type="application/json">/* COMMUNITY */</script>
 <script type="module">/* APP */</script>
 </body>
 </html>

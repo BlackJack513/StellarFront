@@ -3,6 +3,7 @@ import {stats, remaining, growth} from '#engine';
 import {bot, labels} from '#bots';
 import {simulate,replay} from '#match';
 import {createView} from '#view';
+import {submitted,roster,runCommunity} from '#community';
 
 const $=id=>document.getElementById(id);
 const icons={
@@ -150,15 +151,37 @@ function install(game,turn=0){
   $('planet').replaceChildren(...states[0].planets.map(p=>new Option(title(p),String(p.id))));
   $('planet').value=String(selection);
   for(const side of ['A','B']){
-    $('name'+side).textContent=record.names[side];
-    $('name'+side).title=record.names[side];
+    const el=$('name'+side),name=record.names[side];
+    el.textContent=el.title=name;
+    const split=name.indexOf('__');
+    el.classList.toggle('submitted',split>0);
+    if(split>0){
+      const model=document.createElement('span');
+      model.textContent=name.slice(split);
+      el.replaceChildren(name.slice(0,split),model);
+    }
     $('bar'+side).max=goal;
   }
   seek(turn);
 }
-function start(turn=0){
+async function start(turn=0){
   const a=$('playerA').value,b=$('playerB').value;
-  install(simulate(Number($('seedInput').value),{A:bot(a),B:bot(b)},{A:labels[a],B:labels[b]}),turn);
+  const seed=Number($('seedInput').value);
+  if(Object.hasOwn(labels,a)&&Object.hasOwn(labels,b)){
+    install(simulate(seed,{A:bot(a),B:bot(b)},{A:labels[a],B:labels[b]}),turn);
+  }else{
+    const controller=new AbortController(),dialog=$('computing');
+    $('progress').textContent='正在启动投稿 Bot…';
+    $('cancel').onclick=()=>controller.abort();
+    dialog.oncancel=e=>{e.preventDefault();controller.abort()};
+    dialog.showModal();
+    try{
+      const game=await runCommunity(seed,a,b,{signal:controller.signal,onTurn:n=>{
+        if(n===1||n%5===0)$('progress').textContent='已结算 '+n+' 回合';
+      }});
+      install(game,turn);
+    }finally{dialog.close()}
+  }
   if(location.protocol==='https:' || location.protocol==='http:'){
     matchUrl=new URL(location.pathname,location.origin);
     matchUrl.search=new URLSearchParams({a,b,seed:record.seed});
@@ -182,10 +205,14 @@ $('filter').onchange=renderLog;
 $('new').onclick=()=>{setPlaying(false);$('setup').showModal()};
 $('close').onclick=()=>$('setup').close();
 $('random').onclick=()=>$('seedInput').value=Math.floor(Math.random()*2**32);
-$('form').onsubmit=e=>{
+$('form').onsubmit=async e=>{
   e.preventDefault();
-  try {start();$('setup').close();setPlaying(true)}
-  catch(error){$('setup').close();notify(error.message)}
+  $('setup').close();
+  try {await start();setPlaying(true)}
+  catch(error){
+    if(error.name==='AbortError')$('setup').showModal();
+    else notify(error.message);
+  }
 };
 $('save').onclick=()=>{
   const link=document.createElement('a');
@@ -203,7 +230,7 @@ $('file').onchange=async e=>{
   e.target.value='';
 };
 document.addEventListener('keydown',e=>{
-  if($('setup').open || ['INPUT','SELECT'].includes(e.target.tagName))return;
+  if($('setup').open || $('computing').open || ['INPUT','SELECT'].includes(e.target.tagName))return;
   if(e.code==='Space'){e.preventDefault();setPlaying(!playing)}
   if(e.key==='ArrowLeft')seek(pos-1);
   if(e.key==='ArrowRight')seek(pos+1);
@@ -212,15 +239,59 @@ for(const seed of presetSeeds){
   const b=document.createElement('button');b.type='button';b.textContent=seed;
   b.onclick=()=>$('seedInput').value=seed;$('presets').append(b);
 }
-for(const id of ['playerA','playerB'])for(const [value,label] of Object.entries(labels))
-  $(id).add(new Option(label,value));
+function picker(side,initial){
+  const select=$('player'+side);
+  const buttons=[];
+  for(const [label,ids] of [['官方陪练',Object.keys(labels)],['用户投稿',submitted]]){
+    const group=document.createElement('optgroup');
+    group.label=label;
+    for(const id of ids)group.append(new Option(roster[id],id));
+    select.append(group);
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=label+' '+ids.length;
+    button.disabled=!ids.length;
+    let last=ids[0];
+    button.onclick=()=>choose(last);
+    $('groups'+side).append(button);
+    buttons.push(id=>{
+      const active=ids.includes(id);
+      button.setAttribute('aria-pressed',String(active));
+      if(active)last=id;
+    });
+  }
+  function choose(id){
+    select.value=id;
+    select.title=roster[id];
+    for(const sync of buttons)sync(id);
+  }
+  select.onchange=()=>choose(select.value);
+  choose(initial);
+  return choose;
+}
 const params=new URLSearchParams(location.search);
-const validBot=id=>Object.hasOwn(labels,params.get(id));
-$('playerA').value=validBot('a')?params.get('a'):'expand';
-$('playerB').value=validBot('b')?params.get('b'):'score';
+const validBot=id=>Object.hasOwn(roster,params.get(id));
+const chooseA=picker('A','expand'),chooseB=picker('B','score');
+$('swap').onclick=()=>{
+  const a=$('playerA').value;
+  chooseA($('playerB').value);chooseB(a);
+};
 const seed=params.get('seed'),turn=params.get('turn');
 $('seedInput').value=/^\d{1,10}$/.test(seed)&&Number(seed)<=0xffffffff?seed:presetSeeds[0];
 const sharedTurn=/^\d{1,4}$/.test(turn)&&Number(turn)<=rules.match.turnLimit;
-start(sharedTurn?Number(turn):0);
-if(!sharedTurn&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setPlaying(true);
+// Keep a playable board behind the dialog if a shared simulation is cancelled.
+const missing=['a','b'].some(id=>params.has(id)&&!validBot(id));
+if(missing||['a','b'].some(id=>submitted.includes(params.get(id))))await start();
+if(missing)notify('链接中的 Bot 未收录，已载入默认陪练');
+else{
+  if(validBot('a'))chooseA(params.get('a'));
+  if(validBot('b'))chooseB(params.get('b'));
+  try{
+    await start(sharedTurn?Number(turn):0);
+    if(!sharedTurn&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setPlaying(true);
+  }catch(error){
+    if(error.name==='AbortError')$('setup').showModal();
+    else notify(error.message);
+  }
+}
 new ResizeObserver(draw).observe($('field'));
