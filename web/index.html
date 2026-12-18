@@ -3,7 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>星际前线 · 对战沙盘</title>
+  <title>星际前线 · AI 对战沙盘 | Stellar Front</title>
+  <meta name="description" content="观看两支 AI 舰队争夺星际领土。切换五种策略、选择随机星图，或分享精彩回合。">
+  <meta name="theme-color" content="#080e18">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%2369d9ff' d='M24 2 42 39 24 30 6 39Z'/%3E%3Cpath fill='%233885ff' d='M24 2V30L42 39Z'/%3E%3C/svg%3E">
   <style>/* CSS */</style>
   <!-- modules -->
 </head>
@@ -20,6 +23,7 @@
       <div><h1>星际前线</h1><small>STELLAR FRONT</small></div>
     </div>
     <div class="actions">
+      <button id="share" title="复制当前回合链接" aria-label="复制当前回合链接" hidden><i data-icon="share"></i><span>分享对局</span></button>
       <button id="load" title="导入回放" aria-label="导入回放"><i data-icon="upload"></i><span>导入回放</span></button>
       <input type="file" id="file" accept=".json,application/json" hidden>
       <button id="save" title="导出回放" aria-label="导出回放"><i data-icon="download"></i><span>导出回放</span></button>
@@ -66,7 +70,15 @@
       </section>
     </aside>
   </div>
-  <footer><div class="legend"><span class="blue">● 蓝方</span><span class="red">● 红方</span><span>● 中立</span><span class="gold">◇ 战略点</span><span>◎ 母星</span></div><span>星球数字为驻军 · 选择星球查看来援与进攻</span></footer>
+  <footer>
+    <div class="legend"><span class="blue">● 蓝方</span><span class="red">● 红方</span><span>● 中立</span><span class="gold">◇ 战略点</span><span>◎ 母星</span></div>
+    <span>星球数字为驻军 · 选择星球查看来援与进攻</span>
+    <nav>
+      <a href="https://github.com/BlackJack513/StellarFront/blob/main/docs/rules.md" target="_blank" rel="noopener">游戏规则</a>
+      <a href="https://github.com/BlackJack513/StellarFront/blob/main/submissions/README.md" target="_blank" rel="noopener">参赛报名</a>
+      <a href="https://github.com/BlackJack513/StellarFront" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </footer>
 </main>
 <dialog id="setup">
   <form id="form">

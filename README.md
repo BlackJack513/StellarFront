@@ -1,17 +1,18 @@
 # Stellar Front · 星际前线
 
-[**提交 PR 报名**](submissions/README.md) · [主办方手册](docs/organizer.md) · [统一提示词](docs/participant-prompt.md)
+[**在线观战**](https://blackjack513.github.io/StellarFront/) · [提交 PR 报名](submissions/README.md) · [主办方手册](docs/organizer.md) · [统一提示词](docs/participant-prompt.md)
 
 正式 Bot 使用 `GitHub用户名__模型名`，例如 `BlackJack513__gpt-5.4`。同一用户可用不同模型分别报名，每个组合限一个 Bot。每份 PR 只新增一个同名文件，例如 `submissions/BlackJack513__gpt-5.4.mjs`。
 
 [打开离线对战沙盘](stellar-front.html) · [游戏规则](docs/rules.md) · [参数](docs/parameters/README.md) · [待确认事项](docs/TODO.md)
 
-用 Chrome 或 Edge 打开项目根目录的 `stellar-front.html` 即可观战，无需安装或启动服务。默认载入种子 71000 的近邻扩张对中线争夺，暂停在第 60 回合，方便观察中线。点最左侧的回到开局可从头看。
+打开[在线沙盘](https://blackjack513.github.io/StellarFront/)即可观看蓝方「近邻扩张」与红方「战略积分」在地图 71000 上的对战。默认从开局自动播放，系统启用减少动态效果时默认暂停。也可以下载 `stellar-front.html`，用 Chrome 或 Edge 离线观看。
 
 ![桌面沙盘](docs/sf-pc.png)
 
 ## 观战和复盘
 
+- **分享对局**　在线观战时点击「分享对局」即可复制当前回合的链接，例如[查看第 60 回合](https://blackjack513.github.io/StellarFront/?a=expand&b=score&seed=71000&turn=60)。页面在访问者浏览器内模拟对局，链接只包含陪练、种子和回合。导入的本地回放不会上传，分享这类对局请直接发送回放文件。
 - **新建对局**　选择预设种子或随机生成，分别指定蓝红双方的陪练。允许同一策略自对弈。新局从第 0 回合开始播放。
 - **时间轴**　空格播放或暂停，左右方向键单步，拖动进度条定位。进度为已结算回合数和该局实际总回合数。生成全局后再播放，倍速不改变裁决。
 - **星图**　蓝红为双方，灰为中立，金色外圈标记战略点，带轨道的星球为母星。星球数字为当地全部驻军之和。选中后可查各方兵力、损失和预计抵达的援军或敌军。顶部三枚菱形从左到右对应上、中、下战略点。
@@ -68,6 +69,8 @@ export default function create() {
 **运行边界**　自编策略经独立进程中的单线程 QuickJS 执行，策略内存上限 256 MB，每回合限时 100 ms。可从 `#engine` 导入 `step` 进行局面推演。浏览器只运行官方陪练和指令回放。详见[运行边界](docs/organizer.md#运行边界)和[正式判罚](docs/competition.md)。
 
 ## 实现
+
+运行 `npm run deploy` 会重新构建沙盘并发布到 `origin` 的 `gh-pages` 分支。该分支仅包含 `index.html` 和 `.nojekyll`，使用 GitHub Pages 的分支根目录作为发布源。更新源码的 `main` 分支与发布页分别管理。
 
 - [地图](src/map.mjs) 与 [配置](docs/parameters/v1.json) 提供确定性的随机地图。
 - [裁判](src/engine.mjs) 的 `initial(seed)` 和 `step(state,{A,B})` 返回新状态，旧状态保持不变。

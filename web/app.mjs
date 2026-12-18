@@ -6,6 +6,7 @@ import {createView} from '#view';
 
 const $=id=>document.getElementById(id);
 const icons={
+  share:'M10 14l4-4M8 11l-3 3a4 4 0 0 0 6 6l3-3M16 13l3-3a4 4 0 0 0-6-6l-3 3',
   plus:'M12 4v16M4 12h16',close:'M5 5l14 14M19 5L5 19',
   upload:'M4 15v5h16v-5M12 16V3m-6 6 6-6 6 6',
   download:'M4 15v5h16v-5M12 3v13m-6-6 6 6 6-6',
@@ -31,7 +32,7 @@ const presetSeeds=[71000,60442,28607,26708];
 const paint=createView($('field'),selectPlanet);
 const goal=rules.match.winningScore;
 $('goal').textContent=goal+' 分获胜';
-let states,record,pos=0,selection=3,playing=false,fraction=0,lastFrame=0,frame,noticeTimer;
+let states,record,matchUrl,pos=0,selection=3,playing=false,fraction=0,lastFrame=0,frame,noticeTimer;
 function notify(msg) {
   clearTimeout(noticeTimer);
   $('notice').textContent=msg;$('notice').hidden=false;
@@ -141,6 +142,7 @@ function seek(n){
 }
 function install(game,turn=0){
   ({states,record}=game);
+  $('share').hidden=true;
   $('seed').textContent='SEED '+record.seed;
   $('seedInput').value=record.seed;
   $('scrub').max=states.length-1;
@@ -157,7 +159,18 @@ function install(game,turn=0){
 function start(turn=0){
   const a=$('playerA').value,b=$('playerB').value;
   install(simulate(Number($('seedInput').value),{A:bot(a),B:bot(b)},{A:labels[a],B:labels[b]}),turn);
+  if(location.protocol==='https:' || location.protocol==='http:'){
+    matchUrl=new URL(location.pathname,location.origin);
+    matchUrl.search=new URLSearchParams({a,b,seed:record.seed});
+    $('share').hidden=false;
+  }
 }
+$('share').onclick=async()=>{
+  matchUrl.searchParams.set('turn',pos);
+  const url=matchUrl.href;
+  try{await navigator.clipboard.writeText(url);notify('已复制当前回合链接')}
+  catch{window.prompt('复制当前回合链接',url)}
+};
 $('first').onclick=()=>seek(0);
 $('prev').onclick=()=>seek(pos-1);
 $('next').onclick=()=>seek(pos+1);
@@ -201,7 +214,13 @@ for(const seed of presetSeeds){
 }
 for(const id of ['playerA','playerB'])for(const [value,label] of Object.entries(labels))
   $(id).add(new Option(label,value));
-$('playerB').value='center';
-$('seedInput').value=presetSeeds[0];
-start(60);
+const params=new URLSearchParams(location.search);
+const validBot=id=>Object.hasOwn(labels,params.get(id));
+$('playerA').value=validBot('a')?params.get('a'):'expand';
+$('playerB').value=validBot('b')?params.get('b'):'score';
+const seed=params.get('seed'),turn=params.get('turn');
+$('seedInput').value=/^\d{1,10}$/.test(seed)&&Number(seed)<=0xffffffff?seed:presetSeeds[0];
+const sharedTurn=/^\d{1,4}$/.test(turn)&&Number(turn)<=rules.match.turnLimit;
+start(sharedTurn?Number(turn):0);
+if(!sharedTurn&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setPlaying(true);
 new ResizeObserver(draw).observe($('field'));

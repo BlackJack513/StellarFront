@@ -10,6 +10,10 @@ h1{font-size:22px;letter-spacing:3px;line-height:1.35}
 .brand{gap:10px}.brand small{display:block;color:#91b3d4;font:600 10px/1.5 Arial;letter-spacing:2px}
 h2{font-size:15px;gap:9px;white-space:nowrap}h2 i{color:#9db7d8}
 .actions,.seedline{gap:10px}
+[hidden]{display:none!important}
+footer nav{display:flex;gap:16px}
+footer a{color:#b8d8f1;text-decoration:none}
+footer a:hover{text-decoration:underline;color:var(--a)}
 button,select,input{font:inherit;color:inherit}
 button,select{cursor:pointer}
 button,select,input:not([type=range]){background:#142033;border:1px solid #2a3b52;border-radius:8px;padding:8px 13px}
@@ -102,4 +106,9 @@ form .primary{width:100%}
   #scrub{order:-1;flex:0 0 98%}#time{font-size:11px}
   .buttons{gap:0}.buttons button{padding:4px}#play{margin:0 2px;width:31px;height:31px}
   aside{display:flex;gap:8px}.feed{flex:auto}.legend{gap:10px}footer{font-size:11px}
+}
+@media(max-width:380px){
+  .actions button{padding:6px}
+  .actions .primary i{display:none}
+  .brand small{letter-spacing:.5px}
 }
